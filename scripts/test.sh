@@ -9,7 +9,10 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1
 
 if [[ -f .env ]]; then
-  set -a; source .env; set +a
+  set -a
+  # shellcheck source=/dev/null
+  source .env
+  set +a
 fi
 : "${APP_USER:=erp}"
 : "${APP_USER_PASSWORD:?set APP_USER_PASSWORD in .env}"
