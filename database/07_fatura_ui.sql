@@ -34,6 +34,12 @@ create or replace package pkg_fatura_ui authid definer as
   /** Invoice header, lines and totals as HTML. Empty for a new invoice. */
   function render (p_fatura_id in number) return clob;
 
+  /**
+   * Message of a business error without the "ORA-20xxx: " prefix, for the
+   * user. Null for any other error, which the page re-raises unchanged.
+   */
+  function mensagem_de_erro (p_sqlcode in number, p_sqlerrm in varchar2) return varchar2;
+
 end pkg_fatura_ui;
 /
 
@@ -144,6 +150,14 @@ create or replace package body pkg_fatura_ui as
     end loop;
     return l_html;
   end render;
+
+  function mensagem_de_erro (p_sqlcode in number, p_sqlerrm in varchar2) return varchar2 is
+  begin
+    if p_sqlcode not between -20999 and -20000 then
+      return null;
+    end if;
+    return regexp_substr(regexp_replace(p_sqlerrm, '^ORA-2[0-9]{4}: '), '[^' || chr(10) || ']+');
+  end mensagem_de_erro;
 
 end pkg_fatura_ui;
 /

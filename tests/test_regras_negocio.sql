@@ -535,6 +535,10 @@ declare
     exception
       when others then assert_erro(-20001, 'ação desconhecida é recusada');
     end;
+    assert_eq('Fatura sem itens.', pkg_fatura_ui.mensagem_de_erro(-20021, 'ORA-20021: Fatura sem itens.'),
+              'mensagem de regra sem o prefixo ORA');
+    assert_true(pkg_fatura_ui.mensagem_de_erro(-1, 'ORA-00001: unique constraint') is null,
+                'erro técnico não vira mensagem para o usuário');
   end;
 
   ------------------------------------------------------------------------------
