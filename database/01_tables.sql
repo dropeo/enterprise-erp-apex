@@ -4,7 +4,7 @@
 --
 -- Every object uses the ERP_ prefix so the app can live in a shared APEX
 -- workspace without name clashes, and 99_uninstall.sql can drop it cleanly.
--- Run order: 01 -> 02 -> 03 -> 04 -> 05.
+-- Run order: 01 -> 02 -> 03 -> 04 -> 06 -> 05.
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------

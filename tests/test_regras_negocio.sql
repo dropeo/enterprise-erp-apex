@@ -9,6 +9,7 @@
 -- Ends with ORA-20998 when any test fails, so CI turns red.
 --------------------------------------------------------------------------------
 set serveroutput on size unlimited
+set define off
 whenever sqlerror exit failure rollback
 whenever oserror exit failure
 
@@ -478,6 +479,32 @@ declare
   end;
 
   ------------------------------------------------------------------------------
+  -- PKG_DASHBOARD
+  ------------------------------------------------------------------------------
+  procedure t_dashboard_renderiza is
+    l_html clob;
+    l_f    erp_faturas.fatura_id%type := rascunho_padrao;
+  begin
+    pkg_faturacao.emitir(l_f);
+    l_html := pkg_dashboard.render;
+    assert_true(dbms_lob.instr(l_html, 'Receita do mês') > 0, 'cartão de receita');
+    assert_true(dbms_lob.instr(l_html, '<svg') > 0, 'gráfico de vendas');
+    assert_true(dbms_lob.instr(l_html, 'conic-gradient') > 0, 'gráfico de categorias');
+    assert_true(dbms_lob.instr(l_html, 'TESTE Produto A') > 0, 'top produtos');
+    assert_eq('1.234,50 €', pkg_dashboard.eur(1234.5), 'formato em euros');
+  end;
+
+  procedure t_dashboard_escapa_html is
+    l_html clob;
+  begin
+    update erp_funcionarios set nome = '<img src=x onerror=alert(1)>', data_admissao = sysdate
+     where funcionario_id = g_vendedor;
+    l_html := pkg_dashboard.render;
+    assert_true(dbms_lob.instr(l_html, '&lt;img src=x onerror=alert(1)&gt;') > 0, 'nome aparece escapado');
+    assert_true(dbms_lob.instr(l_html, '<img src=x') = 0, 'HTML do usuário nunca é executado');
+  end;
+
+  ------------------------------------------------------------------------------
   -- Runner: every test in its own savepoint, always rolled back.
   ------------------------------------------------------------------------------
   procedure executar (p_nome varchar2, p_n pls_integer) is
@@ -514,6 +541,8 @@ declare
         when 25 then t_autenticacao;
         when 26 then t_senha_com_salt;
         when 27 then t_perfil_do_usuario;
+        when 28 then t_dashboard_renderiza;
+        when 29 then t_dashboard_escapa_html;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -559,6 +588,10 @@ begin
   executar('login: senha certa, errada, inexistente e inativo', 25);
   executar('senhas com salt e tamanho mínimo', 26);
   executar('perfil do usuário para as autorizações', 27);
+
+  dbms_output.put_line('PKG_DASHBOARD');
+  executar('dashboard mostra cartões, gráficos e listas', 28);
+  executar('dashboard escapa HTML vindo do banco', 29);
 
   dbms_output.put_line(g_total - g_falhas || '/' || g_total || ' testes passaram.');
   if g_falhas > 0 then

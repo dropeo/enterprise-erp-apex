@@ -6,6 +6,7 @@
 -- any non-zero count fails the run.
 --------------------------------------------------------------------------------
 set serveroutput on size unlimited
+set define off
 whenever sqlerror exit failure rollback
 whenever oserror exit failure
 
@@ -63,6 +64,8 @@ begin
   verificar('existem vendas nos últimos 6 meses', case when contar(q'[
     select count(distinct mes) from erp_v_vendas_mensais where mes >= add_months(trunc(sysdate, 'MM'), -5)]') = 6
     then 0 else 1 end);
+
+  verificar('dashboard renderiza com os dados de demo', case when dbms_lob.getlength(pkg_dashboard.render) > 5000 then 0 else 1 end);
 
   verificar('view de KPIs devolve uma linha', abs(contar('select count(*) from erp_v_kpis') - 1));
 

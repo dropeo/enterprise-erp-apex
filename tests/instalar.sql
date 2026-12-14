@@ -10,6 +10,7 @@ set feedback off
 @/opt/erp/database/02_packages.sql
 @/opt/erp/database/03_triggers.sql
 @/opt/erp/database/04_views.sql
+@/opt/erp/database/06_dashboard.sql
 
 set serveroutput on
 declare

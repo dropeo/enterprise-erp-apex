@@ -24,6 +24,7 @@ declare
     t_objeto('VIEW',    'ERP_V_DESPESAS_MENSAIS'),
     t_objeto('VIEW',    'ERP_V_VENDAS_MENSAIS'),
     t_objeto('VIEW',    'ERP_V_VENDAS_ITENS'),
+    t_objeto('PACKAGE', 'PKG_DASHBOARD'),
     t_objeto('PACKAGE', 'PKG_SEGURANCA'),
     t_objeto('PACKAGE', 'PKG_FATURACAO'),
     t_objeto('PACKAGE', 'PKG_ESTOQUE'),
