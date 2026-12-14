@@ -15,10 +15,13 @@
   - O uninstall deixa o esquema limpo e pode ser rodado de novo.
 - **2026-12-14** Regra nova, encontrada pelas verificações: a data de emissão não pode ser anterior à da última fatura do ano (numeração cronológica, erro -20022).
 
+- **2026-12-14** Primeiro push para `github.com/dropeo/enterprise-erp-apex`. CI verde (lint e testes do banco).
+- **2026-12-14** `README.md` (EN), `README.pt-BR.md`, `docs/DECISOES.md` e `docs/INSTALACAO.md` (parte do banco).
+
 ## Onde parou
-O banco está completo e testado localmente. Nada foi commitado ainda.
+O banco está completo, testado e no GitHub com CI verde. Falta o app APEX.
 
 ## Próximo passo
-1. Commits incrementais (Conventional Commits).
-2. GitHub Actions: lint e o mesmo `scripts/test.sh` com o Oracle como service container.
-3. Construir o app no apex.oracle.com (workspace `dropedev`). O login é feito pelo utilizador.
+1. Construir o app no apex.oracle.com (workspace `dropedev`). O login é feito pelo utilizador.
+2. Exportar para `apex/f<id>.sql` e completar o passo 4 do `docs/INSTALACAO.md`.
+3. Screenshots e GIF no README, `docs/DEMO.md` e kit LinkedIn/GitHub.
