@@ -11,6 +11,7 @@ set feedback off
 @/opt/erp/database/03_triggers.sql
 @/opt/erp/database/04_views.sql
 @/opt/erp/database/06_dashboard.sql
+@/opt/erp/database/07_fatura_ui.sql
 
 set serveroutput on
 declare

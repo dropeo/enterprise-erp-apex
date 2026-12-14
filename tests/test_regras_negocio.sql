@@ -505,6 +505,39 @@ declare
   end;
 
   ------------------------------------------------------------------------------
+  -- PKG_FATURA_UI
+  ------------------------------------------------------------------------------
+  procedure t_tela_fatura_fluxo is
+    l_f    number;
+    l_html clob;
+  begin
+    pkg_fatura_ui.processar('CRIAR', l_f, p_cliente_id => g_cliente, p_vendedor_id => g_vendedor);
+    assert_eq('RASCUNHO', pkg_fatura_ui.status_de(l_f), 'CRIAR devolve o rascunho');
+    pkg_fatura_ui.processar('ADICIONAR', l_f, p_produto_id => g_prod_a, p_quantidade => 2);
+    pkg_fatura_ui.processar('ADICIONAR', l_f, p_produto_id => g_prod_b, p_quantidade => 1);
+    pkg_fatura_ui.processar('REMOVER', l_f, p_produto_id => g_prod_b);
+    pkg_fatura_ui.processar('EMITIR', l_f);
+    pkg_fatura_ui.processar('PAGAR', l_f);
+    assert_eq('PAGA', pkg_fatura_ui.status_de(l_f), 'fluxo completo até paga');
+    l_html := pkg_fatura_ui.render(l_f);
+    assert_true(dbms_lob.instr(l_html, 'TESTE Produto A') > 0, 'linha da fatura no HTML');
+    assert_true(dbms_lob.instr(l_html, '24,60 €') > 0, 'total com IVA no HTML');
+  end;
+
+  procedure t_tela_fatura_excluir is
+    l_f number := rascunho_padrao;
+  begin
+    pkg_fatura_ui.processar('EXCLUIR', l_f);
+    assert_true(l_f is null, 'EXCLUIR limpa a fatura da página');
+    begin
+      pkg_fatura_ui.processar('X', l_f);
+      falhar('ação desconhecida deveria falhar');
+    exception
+      when others then assert_erro(-20001, 'ação desconhecida é recusada');
+    end;
+  end;
+
+  ------------------------------------------------------------------------------
   -- Runner: every test in its own savepoint, always rolled back.
   ------------------------------------------------------------------------------
   procedure executar (p_nome varchar2, p_n pls_integer) is
@@ -543,6 +576,8 @@ declare
         when 27 then t_perfil_do_usuario;
         when 28 then t_dashboard_renderiza;
         when 29 then t_dashboard_escapa_html;
+        when 30 then t_tela_fatura_fluxo;
+        when 31 then t_tela_fatura_excluir;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -592,6 +627,10 @@ begin
   dbms_output.put_line('PKG_DASHBOARD');
   executar('dashboard mostra cartões, gráficos e listas', 28);
   executar('dashboard escapa HTML vindo do banco', 29);
+
+  dbms_output.put_line('PKG_FATURA_UI');
+  executar('tela de fatura: criar, itens, emitir, pagar', 30);
+  executar('tela de fatura: excluir rascunho e ação inválida', 31);
 
   dbms_output.put_line(g_total - g_falhas || '/' || g_total || ' testes passaram.');
   if g_falhas > 0 then
