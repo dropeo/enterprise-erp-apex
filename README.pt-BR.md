@@ -32,8 +32,23 @@ São contas públicas de demonstração, com dados fictícios, criadas pelo scri
 seed. A senha fica guardada só como hash SHA-256 com salt, e nenhuma credencial
 real é usada. Por favor, não insira dados pessoais reais.
 
-> **Status:** a camada de banco (esquema, packages, triggers, views, seed, testes e CI) está pronta.
-> O app APEX, os screenshots e o GIF da demo estão em andamento. Veja os próximos passos abaixo.
+![Dashboard](docs/img/dashboard.jpg)
+
+| Fatura emitida e paga | Login com as contas de demonstração |
+| --- | --- |
+| ![Fatura](docs/img/fatura.jpg) | ![Login](docs/img/login.png) |
+
+### O que cada perfil pode fazer
+
+| | ADMIN | GERENTE | VENDEDOR |
+| --- | :-: | :-: | :-: |
+| Dashboard, clientes, produtos, faturas | ✓ | ✓ | ✓ |
+| Emitir e marcar fatura como paga | ✓ | ✓ | ✓ |
+| Cancelar fatura, excluir cliente | ✓ | ✓ | |
+| Editar produtos, movimentos de estoque, funcionários | ✓ | ✓ | |
+| Auditoria | ✓ | | |
+
+O estoque nunca é editado à mão: só muda por movimentos e pela emissão ou cancelamento de faturas.
 
 ## Arquitetura
 
@@ -101,7 +116,8 @@ Passo a passo completo: [docs/INSTALACAO.md](docs/INSTALACAO.md).
 
 1. No seu workspace APEX, abra **SQL Workshop → SQL Scripts → Upload**.
 2. Envie e execute, nesta ordem: `01_tables.sql`, `02_packages.sql`, `03_triggers.sql`, `04_views.sql`, `06_dashboard.sql`, `07_fatura_ui.sql`, `05_seed.sql`.
-3. O usuário que executa o seed vira `ADMIN` no app.
+3. Importe o app: **App Builder → Import**, arquivo `apex/f58143.sql`.
+4. O usuário que executa o seed vira `ADMIN`; as contas de demo entram com `Demo@2026`.
 
 Para remover tudo, execute `database/99_uninstall.sql`.
 
@@ -120,6 +136,8 @@ A saída esperada termina com `32/32 testes passaram.`, todas as verificações 
 
 ```text
 enterprise-erp-apex/
+├── apex/
+│   └── f58143.sql          # export da aplicação APEX
 ├── database/
 │   ├── 01_tables.sql       # tabelas, PK/FK/CHECK, índices, COMMENT ON
 │   ├── 02_packages.sql     # pkg_auditoria, pkg_estoque, pkg_faturacao
@@ -154,7 +172,7 @@ instalado no apex.oracle.com. O raciocínio está em [docs/DECISOES.md](docs/DEC
 
 - **Autorização por perfil** em cada página e ação (ADMIN, GERENTE, VENDEDOR).
 - **Sem SQL montado com texto.** Os packages usam SQL estático e bind variables. O único DDL dinâmico (uninstall) usa uma lista fixa verificada com `DBMS_ASSERT`.
-- **Validação no banco**: CHECK constraints e verificações nos packages, com mensagens `ORA-200xx` claras e sem stack trace para o usuário.
+- **Validação no banco**: CHECK constraints e verificações nos packages, com mensagens claras (códigos `ORA-200xx` na API, texto simples no app) e sem stack trace para o usuário.
 - **Segredos** só no `.env` (ignorado pelo git). O CI gera senhas descartáveis a cada execução.
 - **Versões fixas**: imagens Docker por tag, GitHub Actions por SHA de commit, workflow só com permissão de leitura.
 - **Auditoria** que não pode ser alterada, nem pelo próprio app.
@@ -163,8 +181,10 @@ instalado no apex.oracle.com. O raciocínio está em [docs/DECISOES.md](docs/DEC
 
 - [x] Esquema, packages, triggers, views, seed e uninstall
 - [x] Suíte de testes PL/SQL e CI com Oracle Database real
-- [ ] App APEX (páginas, dashboard, esquemas de autorização) e export em `apex/`
-- [ ] Screenshots e GIF da demo
+- [x] App APEX: dashboard, tela de fatura, autorização por perfil, export em `apex/`
+- [x] Screenshots e roteiro de demo de 5 minutos ([docs/DEMO.md](docs/DEMO.md))
+- [ ] GIF da demo
+- [ ] Reset diário dos dados da demo pública
 - [ ] Front-end React opcional sobre APIs REST do ORDS
 
 ## Licença

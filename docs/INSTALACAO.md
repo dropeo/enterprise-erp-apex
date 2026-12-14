@@ -53,18 +53,29 @@ então os dados do seed não são alterados.
 
 ## 4. Importar a aplicação APEX
 
-> Em andamento: o export da aplicação (`apex/f<id>.sql`) e os prints deste
-> passo serão adicionados quando o app estiver pronto.
-
 1. Abra **App Builder → Import**.
-2. Escolha o ficheiro `apex/f<id>.sql`, tipo **Application, Page or Component Export**.
-3. Siga o assistente e, no fim, clique em **Install Application**.
+2. Escolha o arquivo `apex/f58143.sql`, tipo **Application, Page or Component Export**.
+3. Siga o assistente e, no fim, clique em **Install Application**. Se o ID 58143
+   já existir no seu workspace, escolha **Auto Assign New Application ID**.
+4. Abra o app: a autenticação é **ERP Users** (`pkg_seguranca.autenticar`), já
+   marcada como atual no export.
 
-## 5. Criar os usuários de demonstração
+![Login com as contas de demonstração](img/login.png)
 
-Os perfis vêm da tabela `ERP_USUARIOS` (`ADMIN_DEMO`, `GERENTE_DEMO`,
-`VENDEDOR_DEMO`). Para entrar com eles, crie contas com o mesmo nome em
-**Administration → Manage Users and Groups**.
+## 5. Entrar com os usuários de demonstração
+
+O seed cria `ADMIN_DEMO`, `GERENTE_DEMO` e `VENDEDOR_DEMO`, todos com a senha
+`Demo@2026` (guardada só como hash). Para trocar uma senha:
+
+```sql
+begin
+  pkg_seguranca.definir_senha('ADMIN_DEMO', 'nova-senha-forte');
+  commit;
+end;
+/
+```
+
+![Dashboard](img/dashboard.jpg)
 
 ## Desinstalar
 

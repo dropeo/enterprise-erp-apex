@@ -155,7 +155,17 @@ Cada escolha do projeto, as alternativas consideradas e por que foram descartada
 
 **Detalhes:** um usuário inexistente também paga o custo do hash, para que o tempo de resposta não revele quais usuários existem. A senha da demo é pública de propósito, porque as contas só veem dados fictícios.
 
-## 19. Segurança
+## 19. Permissões por perfil no APEX
+
+**Escolha:** dois authorization schemes, "Gestão" (ADMIN e GERENTE) e "Administração" (só ADMIN), ambos chamando `pkg_seguranca.tem_perfil`. Aplicados por página, por botão (Cancelar fatura, Excluir cliente) e por item do menu, que some para quem não tem acesso.
+
+**Alternativas:**
+- *Contas e grupos do workspace APEX.* Descartadas pelo mesmo motivo do login: a demo pública não funcionaria.
+- *Esconder só o menu.* Insuficiente: a página continuaria acessível pela URL. A verificação na página e no botão é a que protege.
+
+**Por quê:** o perfil vem da tabela `ERP_USUARIOS`, o mesmo lugar que o login usa, e a regra fica num único package testado. O estoque é só leitura no formulário de produto: muda apenas por movimentos e faturas, para o livro de estoque bater sempre.
+
+## 20. Segurança
 
 - **Sem SQL dinâmico com entrada do usuário.** O único `EXECUTE IMMEDIATE` (uninstall) usa uma lista fixa e `DBMS_ASSERT.SIMPLE_SQL_NAME`.
 - **`AUTHID DEFINER`** nos packages: o app só precisa de executar o package, não de ter acesso direto às tabelas.

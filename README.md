@@ -31,8 +31,23 @@ These are public demo accounts on fictitious data, created by the seed script.
 The password is stored only as a salted SHA-256 hash, and no real credential is
 used anywhere. Please do not enter real personal data.
 
-> **Status:** the database layer (schema, packages, triggers, views, seed, tests and CI) is done.
-> The APEX application, screenshots and demo GIF are in progress. See the roadmap below.
+![Dashboard](docs/img/dashboard.jpg)
+
+| Issued and paid invoice | Sign-in with the demo accounts |
+| --- | --- |
+| ![Invoice](docs/img/fatura.jpg) | ![Login](docs/img/login.png) |
+
+### What each role can do
+
+| | ADMIN | GERENTE | VENDEDOR |
+| --- | :-: | :-: | :-: |
+| Dashboard, customers, products, invoices | ✓ | ✓ | ✓ |
+| Issue an invoice and mark it paid | ✓ | ✓ | ✓ |
+| Cancel an invoice, delete a customer | ✓ | ✓ | |
+| Edit products, stock movements, employees | ✓ | ✓ | |
+| Audit log | ✓ | | |
+
+Stock is never edited by hand: it only changes through stock movements and when invoices are issued or cancelled.
 
 ## Architecture
 
@@ -100,7 +115,8 @@ Step-by-step guide: [docs/INSTALACAO.md](docs/INSTALACAO.md) (Portuguese).
 
 1. In your APEX workspace, open **SQL Workshop → SQL Scripts → Upload**.
 2. Upload and run, in order: `01_tables.sql`, `02_packages.sql`, `03_triggers.sql`, `04_views.sql`, `06_dashboard.sql`, `07_fatura_ui.sql`, `05_seed.sql`.
-3. The user who runs the seed becomes `ADMIN` in the app.
+3. Import the app: **App Builder → Import**, file `apex/f58143.sql`.
+4. The user who runs the seed becomes `ADMIN`; the demo accounts sign in with `Demo@2026`.
 
 To remove everything, run `database/99_uninstall.sql`.
 
@@ -119,6 +135,8 @@ Expected output ends with `32/32 testes passaram.`, the integrity checks all `ok
 
 ```text
 enterprise-erp-apex/
+├── apex/
+│   └── f58143.sql          # APEX application export
 ├── database/
 │   ├── 01_tables.sql       # tables, PK/FK/CHECK, indexes, COMMENT ON
 │   ├── 02_packages.sql     # pkg_auditoria, pkg_estoque, pkg_faturacao
@@ -153,7 +171,7 @@ apex.oracle.com. The reasoning is in [docs/DECISOES.md](docs/DECISOES.md).
 
 - **Authorization by role** on every page and action (ADMIN, GERENTE, VENDEDOR).
 - **No string-built SQL.** Packages use static SQL and bind variables. The only dynamic DDL (uninstall) uses a fixed list checked with `DBMS_ASSERT`.
-- **Validation in the database**: CHECK constraints plus package checks, with clear `ORA-200xx` messages and no stack traces shown to users.
+- **Validation in the database**: CHECK constraints plus package checks, with clear messages (`ORA-200xx` codes in the API, plain text in the app) and no stack traces shown to users.
 - **Secrets** only in `.env` (git-ignored). CI generates throwaway passwords per run.
 - **Pinned versions**: Docker images by tag, GitHub Actions by commit SHA, read-only workflow permissions.
 - **Audit trail** that cannot be modified, even by the app.
@@ -162,8 +180,10 @@ apex.oracle.com. The reasoning is in [docs/DECISOES.md](docs/DECISOES.md).
 
 - [x] Schema, packages, triggers, views, seed and uninstall
 - [x] PL/SQL test suite and CI with a real Oracle Database
-- [ ] APEX application (pages, dashboard, authorization schemes) and export in `apex/`
-- [ ] Screenshots and demo GIF
+- [x] APEX application: dashboard, invoice page, role-based authorization, export in `apex/`
+- [x] Screenshots and a 5-minute demo script ([docs/DEMO.md](docs/DEMO.md))
+- [ ] Demo GIF
+- [ ] Nightly reset of the public demo data
 - [ ] Optional React front end over ORDS REST APIs
 
 ## License
