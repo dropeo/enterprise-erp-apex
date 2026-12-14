@@ -187,6 +187,7 @@ declare
   l_minimo     number;
   l_por_dia    number;
   l_emitida    boolean;
+  l_salarios   number;
 
   type t_ids is table of number;
   l_clientes   t_ids;
@@ -196,6 +197,14 @@ declare
   function sortear (p_ids t_ids) return number is
   begin
     return p_ids(trunc(dbms_random.value(1, p_ids.count + 1)));
+  end;
+
+  procedure despesa (p_descricao varchar2, p_categoria varchar2, p_valor number, p_data date) is
+  begin
+    if p_data between l_inicio and trunc(sysdate) then
+      insert into erp_despesas (descricao, categoria, valor, data_despesa)
+      values (p_descricao, p_categoria, p_valor, p_data);
+    end if;
   end;
 begin
   dbms_random.seed(20260614);
@@ -258,22 +267,18 @@ begin
     end loop;
   end loop;
 
-  -- Monthly expenses. Dates are capped at today so the current month shows
-  -- only what has already been spent.
+  -- Monthly expenses. Only what falls inside the sales period is booked:
+  -- future bills (this month's salaries) would make the current month look
+  -- like a loss against half a month of sales.
   for m in 0 .. 6 loop
     l_dia := add_months(trunc(l_inicio, 'MM'), m);
     exit when l_dia > sysdate;
-    insert into erp_despesas (descricao, categoria, valor, data_despesa)
-    select 'Salários ' || to_char(l_dia, 'MM/YYYY'), 'SALARIOS', sum(salario), least(last_day(l_dia), trunc(sysdate))
-      from erp_funcionarios where ativo = 'S';
-    insert into erp_despesas (descricao, categoria, valor, data_despesa)
-    values ('Renda do escritório', 'RENDA', 2400, least(l_dia + 4, trunc(sysdate)));
-    insert into erp_despesas (descricao, categoria, valor, data_despesa)
-    values ('Eletricidade, água e internet', 'SERVICOS', round(dbms_random.value(420, 690), 2), least(l_dia + 14, trunc(sysdate)));
-    insert into erp_despesas (descricao, categoria, valor, data_despesa)
-    values ('Campanhas digitais', 'MARKETING', round(dbms_random.value(600, 1800), 2), least(l_dia + 10, trunc(sysdate)));
-    insert into erp_despesas (descricao, categoria, valor, data_despesa)
-    values ('Compras a fornecedores', 'FORNECEDORES', round(dbms_random.value(9000, 16000), 2), least(l_dia + 20, trunc(sysdate)));
+    select sum(salario) into l_salarios from erp_funcionarios where ativo = 'S';
+    despesa('Salários ' || to_char(l_dia, 'MM/YYYY'), 'SALARIOS', l_salarios, last_day(l_dia));
+    despesa('Renda do escritório', 'RENDA', 2400, l_dia + 4);
+    despesa('Campanhas digitais', 'MARKETING', round(dbms_random.value(600, 1800), 2), l_dia + 10);
+    despesa('Eletricidade, água e internet', 'SERVICOS', round(dbms_random.value(420, 690), 2), l_dia + 14);
+    despesa('Compras a fornecedores', 'FORNECEDORES', round(dbms_random.value(9000, 16000), 2), l_dia + 20);
   end loop;
 end;
 /
