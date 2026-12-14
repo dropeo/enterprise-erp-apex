@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Least privilege: the jobs only read the repository.
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      # Actions are pinned to a commit SHA so a moved tag cannot change what runs.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: EditorConfig (encoding, line endings, whitespace)
+        run: docker run --rm -v "$PWD:/check" -w /check mstruebing/editorconfig-checker:v3.4.0
+
+      - name: ShellCheck
+        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck:v0.11.0 /mnt/scripts/test.sh
+
+  database-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Throwaway passwords, generated per run, for a database that lives only
+      # inside this job. Nothing secret is stored in the repository.
+      - name: Create .env
+        run: |
+          {
+            echo "ORACLE_PASSWORD=$(openssl rand -hex 16)"
+            echo "APP_USER=erp"
+            echo "APP_USER_PASSWORD=$(openssl rand -hex 16)"
+          } > .env
+
+      - name: Start Oracle Database Free
+        run: docker compose up -d --wait --wait-timeout 600
+
+      - name: Install, test, seed, verify and uninstall
+        run: ./scripts/test.sh
+
+      - name: Database log on failure
+        if: failure()
+        run: docker compose logs oracle --tail 200
+
+      - name: Stop Oracle
+        if: always()
+        run: docker compose down --volumes
