@@ -11,3 +11,6 @@ Thumbs.db
 # Local tool output
 *.log
 tests/output/
+
+# Local work log, kept out of the public repository
+PROGRESSO.md
