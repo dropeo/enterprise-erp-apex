@@ -21,7 +21,8 @@ Guia passo a passo para instalar o Enterprise ERP num workspace do Oracle APEX
    | 2 | `02_packages.sql` | `pkg_auditoria`, `pkg_estoque`, `pkg_faturacao` |
    | 3 | `03_triggers.sql` | triggers de auditoria e de imutabilidade |
    | 4 | `04_views.sql` | 12 views de relatório e do dashboard |
-   | 5 | `05_seed.sql` | dados de demonstração (cerca de 6 meses de vendas) |
+   | 5 | `06_dashboard.sql` | `pkg_dashboard`, que desenha o dashboard |
+   | 6 | `05_seed.sql` | dados de demonstração (cerca de 6 meses de vendas) |
 
 5. Depois de cada execução, confira o resumo: a coluna **Errors** tem de estar a `0`.
 
@@ -46,7 +47,7 @@ O primeiro comando deve listar tabelas, views, packages e triggers sem objetos
 ## 3. Rodar os testes no próprio workspace (opcional)
 
 Faça upload e execute `tests/test_regras_negocio.sql` como um script normal. O
-resultado termina com `24/24 testes passaram.`. Cada teste é desfeito no fim,
+resultado termina com `29/29 testes passaram.`. Cada teste é desfeito no fim,
 então os dados do seed não são alterados.
 
 ## 4. Importar a aplicação APEX

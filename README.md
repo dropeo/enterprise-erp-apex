@@ -15,7 +15,7 @@ permissions and a full audit trail.
 
 The business rules live in the database as PL/SQL packages, so every client
 (the APEX app, an ORDS REST call, a script) gets the same validation. A
-24-test suite runs on every push against a real Oracle Database in GitHub Actions.
+29-test suite runs on every push against a real Oracle Database in GitHub Actions.
 
 ## Live demo
 
@@ -99,7 +99,7 @@ flowchart LR
 Step-by-step guide: [docs/INSTALACAO.md](docs/INSTALACAO.md) (Portuguese).
 
 1. In your APEX workspace, open **SQL Workshop → SQL Scripts → Upload**.
-2. Upload and run, in order: `01_tables.sql`, `02_packages.sql`, `03_triggers.sql`, `04_views.sql`, `05_seed.sql`.
+2. Upload and run, in order: `01_tables.sql`, `02_packages.sql`, `03_triggers.sql`, `04_views.sql`, `06_dashboard.sql`, `05_seed.sql`.
 3. The user who runs the seed becomes `ADMIN` in the app.
 
 To remove everything, run `database/99_uninstall.sql`.
@@ -113,7 +113,7 @@ docker compose up -d --wait   # Oracle Database Free, first start takes a few mi
 docker compose down
 ```
 
-Expected output ends with `24/24 testes passaram.`, the integrity checks all `ok`, and `== tudo certo`.
+Expected output ends with `29/29 testes passaram.`, the integrity checks all `ok`, and `== tudo certo`.
 
 ## Project structure
 
@@ -125,9 +125,10 @@ enterprise-erp-apex/
 │   ├── 03_triggers.sql     # audit triggers, immutable ledger and log
 │   ├── 04_views.sql        # reporting and dashboard views
 │   ├── 05_seed.sql         # 6 months of fictitious demo data
+│   ├── 06_dashboard.sql    # pkg_dashboard: home dashboard as HTML + SVG
 │   └── 99_uninstall.sql    # clean, re-runnable removal
 ├── tests/
-│   ├── test_regras_negocio.sql  # 24 unit tests with assertions
+│   ├── test_regras_negocio.sql  # 29 unit tests with assertions
 │   ├── verificar_seed.sql       # integrity checks over the demo data
 │   └── instalar.sql, seed.sql, desinstalar.sql  # wrappers used by the runner
 ├── scripts/test.sh         # full database cycle against the container
@@ -140,7 +141,7 @@ enterprise-erp-apex/
 
 | Suite | What it covers |
 | --- | --- |
-| `test_regras_negocio.sql` | 24 tests: stock in/out, negative stock refused, invalid quantities, low-stock alert, VAT rounding, totals, merged lines, frozen prices, sequential and per-year numbering, out-of-order dates refused, atomic issue on missing stock, payment and cancellation rules, draft deletion, audit content and immutability. |
+| `test_regras_negocio.sql` | 29 tests: stock in/out, negative stock refused, invalid quantities, low-stock alert, VAT rounding, totals, merged lines, frozen prices, sequential and per-year numbering, out-of-order dates refused, atomic issue on missing stock, payment and cancellation rules, draft deletion, audit content and immutability, sign-in and roles, dashboard rendering and HTML escaping. |
 | `verificar_seed.sql` | 8 invariants over the demo data: stock equals the ledger sum, no gaps in numbering, numbers follow dates, totals match lines, every issued invoice has stock movements. |
 
 Each test runs inside a savepoint and is rolled back, so tests never depend on

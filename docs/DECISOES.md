@@ -133,7 +133,29 @@ Cada escolha do projeto, as alternativas consideradas e por que foram descartada
 
 **Por quê:** o workspace do apex.oracle.com é partilhado com outros objetos, e o prefixo evita colisões. O uninstall remove uma lista explícita de nomes, e não "tudo o que começa por ERP_", para nunca apagar algo que não criou.
 
-## 17. Segurança
+## 17. Dashboard gerado em PL/SQL
+
+**Escolha:** a Home tem uma única região "Dynamic Content" que chama `pkg_dashboard.render`. O package monta o HTML dos cartões, das listas e dos gráficos (SVG e CSS `conic-gradient`).
+
+**Alternativas:**
+- *Regiões nativas do APEX (Cards, Charts JET).* São mais "low-code", mas a configuração fica só dentro do app exportado, difícil de rever num diff e impossível de testar fora do APEX.
+- *Biblioteca JS de gráficos.* Descartada: dependência externa a mais para quatro gráficos simples.
+
+**Por quê:** o dashboard fica versionado como código, é revisto em pull request e tem testes (renderiza com dados e escapa HTML). Todo texto vindo do banco passa por `pkg_dashboard.esc`, e há um teste com um nome de funcionário malicioso (`<img onerror>`).
+
+**Comparação justa:** os KPIs comparam o mês corrente até hoje com os mesmos dias do mês anterior. Comparar meio mês com um mês inteiro mostraria sempre uma queda falsa. Pelo mesmo motivo, o mês em curso aparece tracejado no gráfico.
+
+## 18. Login próprio da aplicação
+
+**Escolha:** autenticação "Custom" do APEX chamando `pkg_seguranca.autenticar`, com usuários na tabela `ERP_USUARIOS`. As senhas usam SHA-256 com salt por usuário e 1000 iterações (`STANDARD_HASH`).
+
+**Alternativas:**
+- *Contas do workspace APEX.* Descartadas: cada visitante precisaria de uma conta criada à mão, e a demo pública não funcionaria.
+- *bcrypt/PBKDF2 via `DBMS_CRYPTO`.* Seria o ideal, mas o `DBMS_CRYPTO` não está disponível no apex.oracle.com. As iterações e o salt compensam em parte.
+
+**Detalhes:** um usuário inexistente também paga o custo do hash, para que o tempo de resposta não revele quais usuários existem. A senha da demo é pública de propósito, porque as contas só veem dados fictícios.
+
+## 19. Segurança
 
 - **Sem SQL dinâmico com entrada do usuário.** O único `EXECUTE IMMEDIATE` (uninstall) usa uma lista fixa e `DBMS_ASSERT.SIMPLE_SQL_NAME`.
 - **`AUTHID DEFINER`** nos packages: o app só precisa de executar o package, não de ter acesso direto às tabelas.

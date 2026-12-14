@@ -15,7 +15,7 @@ permissões por perfil e auditoria completa.
 
 As regras de negócio ficam no banco, em packages PL/SQL, para que qualquer
 cliente (o app APEX, uma chamada REST via ORDS, um script) passe pela mesma
-validação. Uma suíte de 24 testes roda a cada push num Oracle Database real no
+validação. Uma suíte de 29 testes roda a cada push num Oracle Database real no
 GitHub Actions.
 
 ## Demo ao vivo
@@ -100,7 +100,7 @@ flowchart LR
 Passo a passo completo: [docs/INSTALACAO.md](docs/INSTALACAO.md).
 
 1. No seu workspace APEX, abra **SQL Workshop → SQL Scripts → Upload**.
-2. Envie e execute, nesta ordem: `01_tables.sql`, `02_packages.sql`, `03_triggers.sql`, `04_views.sql`, `05_seed.sql`.
+2. Envie e execute, nesta ordem: `01_tables.sql`, `02_packages.sql`, `03_triggers.sql`, `04_views.sql`, `06_dashboard.sql`, `05_seed.sql`.
 3. O usuário que executa o seed vira `ADMIN` no app.
 
 Para remover tudo, execute `database/99_uninstall.sql`.
@@ -114,7 +114,7 @@ docker compose up -d --wait   # Oracle Database Free; o primeiro arranque leva a
 docker compose down
 ```
 
-A saída esperada termina com `24/24 testes passaram.`, todas as verificações `ok` e `== tudo certo`.
+A saída esperada termina com `29/29 testes passaram.`, todas as verificações `ok` e `== tudo certo`.
 
 ## Estrutura de pastas
 
@@ -126,9 +126,10 @@ enterprise-erp-apex/
 │   ├── 03_triggers.sql     # auditoria, livro de estoque e log imutáveis
 │   ├── 04_views.sql        # views de relatório e do dashboard
 │   ├── 05_seed.sql         # 6 meses de dados fictícios
+│   ├── 06_dashboard.sql    # pkg_dashboard: dashboard em HTML + SVG
 │   └── 99_uninstall.sql    # remoção limpa, pode ser executada de novo
 ├── tests/
-│   ├── test_regras_negocio.sql  # 24 testes unitários com asserções
+│   ├── test_regras_negocio.sql  # 29 testes unitários com asserções
 │   ├── verificar_seed.sql       # verificações de integridade dos dados de demo
 │   └── instalar.sql, seed.sql, desinstalar.sql  # usados pelo runner
 ├── scripts/test.sh         # ciclo completo do banco no container
@@ -141,7 +142,7 @@ enterprise-erp-apex/
 
 | Suíte | O que cobre |
 | --- | --- |
-| `test_regras_negocio.sql` | 24 testes: entrada/saída de estoque, estoque negativo recusado, quantidades inválidas, alerta de mínimo, arredondamento do IVA, totais, linhas somadas, preço congelado, numeração sequencial e por ano, datas fora de ordem recusadas, emissão atômica sem estoque, regras de pagamento e cancelamento, exclusão de rascunho, conteúdo e imutabilidade da auditoria. |
+| `test_regras_negocio.sql` | 29 testes: entrada/saída de estoque, estoque negativo recusado, quantidades inválidas, alerta de mínimo, arredondamento do IVA, totais, linhas somadas, preço congelado, numeração sequencial e por ano, datas fora de ordem recusadas, emissão atômica sem estoque, regras de pagamento e cancelamento, exclusão de rascunho, conteúdo e imutabilidade da auditoria, login e perfis, dashboard e escape de HTML. |
 | `verificar_seed.sql` | 8 invariantes nos dados de demo: estoque igual à soma dos movimentos, numeração sem falhas, números seguem as datas, totais batem com as linhas, toda fatura emitida tem movimentos de estoque. |
 
 Cada teste roda dentro de um savepoint e é desfeito, então os testes não
