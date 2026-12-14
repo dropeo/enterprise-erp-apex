@@ -17,6 +17,15 @@ insert into erp_usuarios (username, perfil) values ('ADMIN_DEMO',    'ADMIN');
 insert into erp_usuarios (username, perfil) values ('GERENTE_DEMO',  'GERENTE');
 insert into erp_usuarios (username, perfil) values ('VENDEDOR_DEMO', 'VENDEDOR');
 
+-- Public demo password, shown on the login page and in the README: these
+-- accounts only exist to let visitors try each role on fictitious data.
+begin
+  pkg_seguranca.definir_senha('ADMIN_DEMO',    'Demo@2026');
+  pkg_seguranca.definir_senha('GERENTE_DEMO',  'Demo@2026');
+  pkg_seguranca.definir_senha('VENDEDOR_DEMO', 'Demo@2026');
+end;
+/
+
 -- Whoever runs the script (the APEX developer in SQL Workshop) becomes ADMIN,
 -- so the app is usable straight after install.
 insert into erp_usuarios (username, perfil)

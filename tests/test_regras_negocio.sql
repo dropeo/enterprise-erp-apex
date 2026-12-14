@@ -430,6 +430,54 @@ declare
   end;
 
   ------------------------------------------------------------------------------
+  -- PKG_SEGURANCA
+  ------------------------------------------------------------------------------
+  procedure t_autenticacao is
+  begin
+    insert into erp_usuarios (username, perfil) values ('teste_login', 'VENDEDOR');
+    assert_true(not pkg_seguranca.autenticar('TESTE_LOGIN', 'qualquer1'), 'sem senha não entra');
+
+    pkg_seguranca.definir_senha('teste_login', 'Segredo123');
+    assert_true(pkg_seguranca.autenticar('teste_login', 'Segredo123'), 'senha certa entra (nome sem maiúsculas)');
+    assert_true(not pkg_seguranca.autenticar('TESTE_LOGIN', 'segredo123'), 'senha diferencia maiúsculas');
+    assert_true(not pkg_seguranca.autenticar('NINGUEM', 'Segredo123'), 'usuário inexistente');
+
+    update erp_usuarios set ativo = 'N' where username = 'TESTE_LOGIN';
+    assert_true(not pkg_seguranca.autenticar('TESTE_LOGIN', 'Segredo123'), 'usuário inativo não entra');
+  end;
+
+  procedure t_senha_com_salt is
+    l_h1 varchar2(64);
+    l_h2 varchar2(64);
+  begin
+    insert into erp_usuarios (username, perfil) values ('TESTE_A', 'VENDEDOR');
+    insert into erp_usuarios (username, perfil) values ('TESTE_B', 'VENDEDOR');
+    pkg_seguranca.definir_senha('TESTE_A', 'MesmaSenha1');
+    pkg_seguranca.definir_senha('TESTE_B', 'MesmaSenha1');
+    select senha_hash into l_h1 from erp_usuarios where username = 'TESTE_A';
+    select senha_hash into l_h2 from erp_usuarios where username = 'TESTE_B';
+    assert_true(l_h1 <> l_h2, 'senhas iguais geram hashes diferentes');
+    assert_true(l_h1 <> 'MesmaSenha1', 'senha não fica em texto puro');
+    begin
+      pkg_seguranca.definir_senha('TESTE_A', 'curta');
+      falhar('deveria recusar senha curta');
+    exception
+      when others then assert_erro(-20001, 'código do erro');
+    end;
+  end;
+
+  procedure t_perfil_do_usuario is
+  begin
+    insert into erp_usuarios (username, perfil)
+    select upper(pkg_auditoria.usuario_atual), 'GERENTE' from dual
+     where not exists (select 1 from erp_usuarios where username = upper(pkg_auditoria.usuario_atual));
+    update erp_usuarios set perfil = 'GERENTE' where username = upper(pkg_auditoria.usuario_atual);
+    assert_true(pkg_seguranca.tem_perfil('ADMIN, GERENTE'), 'gerente está na lista');
+    assert_true(not pkg_seguranca.tem_perfil('ADMIN'), 'gerente não é admin');
+    assert_true(not pkg_seguranca.tem_perfil('GER'), 'não aceita parte do nome');
+  end;
+
+  ------------------------------------------------------------------------------
   -- Runner: every test in its own savepoint, always rolled back.
   ------------------------------------------------------------------------------
   procedure executar (p_nome varchar2, p_n pls_integer) is
@@ -463,6 +511,9 @@ declare
         when 22 then t_auditoria_regista_alteracao;
         when 23 then t_auditoria_imutavel;
         when 24 then t_emissao_fora_de_ordem_falha;
+        when 25 then t_autenticacao;
+        when 26 then t_senha_com_salt;
+        when 27 then t_perfil_do_usuario;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -503,6 +554,11 @@ begin
   dbms_output.put_line('PKG_AUDITORIA');
   executar('alteração fica auditada com antes, depois e utilizador', 22);
   executar('auditoria é imutável', 23);
+
+  dbms_output.put_line('PKG_SEGURANCA');
+  executar('login: senha certa, errada, inexistente e inativo', 25);
+  executar('senhas com salt e tamanho mínimo', 26);
+  executar('perfil do usuário para as autorizações', 27);
 
   dbms_output.put_line(g_total - g_falhas || '/' || g_total || ' testes passaram.');
   if g_falhas > 0 then
