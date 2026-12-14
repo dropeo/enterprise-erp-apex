@@ -18,6 +18,20 @@ cliente (o app APEX, uma chamada REST via ORDS, um script) passe pela mesma
 validação. Uma suíte de 24 testes roda a cada push num Oracle Database real no
 GitHub Actions.
 
+## Demo ao vivo
+
+**[Abrir o app no Oracle APEX](https://oracleapex.com/ords/r/dropedev/enterprise-erp)**, sem instalar nada.
+
+| Usuário | Senha | Perfil |
+| --- | --- | --- |
+| `ADMIN_DEMO` | `Demo@2026` | Administrador |
+| `GERENTE_DEMO` | `Demo@2026` | Gerente |
+| `VENDEDOR_DEMO` | `Demo@2026` | Vendedor |
+
+São contas públicas de demonstração, com dados fictícios, criadas pelo script de
+seed. A senha fica guardada só como hash SHA-256 com salt, e nenhuma credencial
+real é usada. Por favor, não insira dados pessoais reais.
+
 > **Status:** a camada de banco (esquema, packages, triggers, views, seed, testes e CI) está pronta.
 > O app APEX, os screenshots e o GIF da demo estão em andamento. Veja os próximos passos abaixo.
 

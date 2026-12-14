@@ -17,6 +17,20 @@ The business rules live in the database as PL/SQL packages, so every client
 (the APEX app, an ORDS REST call, a script) gets the same validation. A
 24-test suite runs on every push against a real Oracle Database in GitHub Actions.
 
+## Live demo
+
+**[Open the app on Oracle APEX](https://oracleapex.com/ords/r/dropedev/enterprise-erp)**, no install needed.
+
+| User | Password | Role |
+| --- | --- | --- |
+| `ADMIN_DEMO` | `Demo@2026` | Administrator |
+| `GERENTE_DEMO` | `Demo@2026` | Manager |
+| `VENDEDOR_DEMO` | `Demo@2026` | Salesperson |
+
+These are public demo accounts on fictitious data, created by the seed script.
+The password is stored only as a salted SHA-256 hash, and no real credential is
+used anywhere. Please do not enter real personal data.
+
 > **Status:** the database layer (schema, packages, triggers, views, seed, tests and CI) is done.
 > The APEX application, screenshots and demo GIF are in progress. See the roadmap below.
 
