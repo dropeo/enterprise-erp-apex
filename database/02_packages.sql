@@ -535,11 +535,12 @@ create or replace package body pkg_faturacao as
 
   procedure cancelar (p_fatura_id in number, p_motivo in varchar2) is
   begin
+    -- Set first: the handler below rolls back to it, whatever check fails.
+    savepoint antes_de_cancelar;
+
     if trim(p_motivo) is null then
       raise_application_error(c_err_argumento, 'O motivo do cancelamento é obrigatório.');
     end if;
-
-    savepoint antes_de_cancelar;
 
     exigir_status(p_fatura_id, 'EMITIDA');
 

@@ -504,6 +504,19 @@ declare
     assert_true(dbms_lob.instr(l_html, '<img src=x') = 0, 'HTML do usuário nunca é executado');
   end;
 
+  procedure t_cancelar_sem_motivo is
+    l_f number := rascunho_padrao;
+  begin
+    pkg_faturacao.emitir(l_f);
+    begin
+      pkg_faturacao.cancelar(l_f, '  ');
+      falhar('deveria exigir o motivo');
+    exception
+      when others then assert_erro(-20001, 'motivo obrigatório, com a mensagem de regra');
+    end;
+    assert_eq('EMITIDA', pkg_fatura_ui.status_de(l_f), 'fatura continua emitida');
+  end;
+
   ------------------------------------------------------------------------------
   -- PKG_FATURA_UI
   ------------------------------------------------------------------------------
@@ -582,6 +595,7 @@ declare
         when 29 then t_dashboard_escapa_html;
         when 30 then t_tela_fatura_fluxo;
         when 31 then t_tela_fatura_excluir;
+        when 32 then t_cancelar_sem_motivo;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -635,6 +649,7 @@ begin
   dbms_output.put_line('PKG_FATURA_UI');
   executar('tela de fatura: criar, itens, emitir, pagar', 30);
   executar('tela de fatura: excluir rascunho e ação inválida', 31);
+  executar('cancelar sem motivo devolve a mensagem de regra', 32);
 
   dbms_output.put_line(g_total - g_falhas || '/' || g_total || ' testes passaram.');
   if g_falhas > 0 then
