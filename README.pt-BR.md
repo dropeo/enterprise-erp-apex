@@ -19,7 +19,7 @@ validação. Uma suíte de 24 testes roda a cada push num Oracle Database real n
 GitHub Actions.
 
 > **Status:** a camada de banco (esquema, packages, triggers, views, seed, testes e CI) está pronta.
-> O app APEX, os screenshots e o GIF da demo estão em andamento. Veja [PROGRESSO.md](PROGRESSO.md).
+> O app APEX, os screenshots e o GIF da demo estão em andamento. Veja os próximos passos abaixo.
 
 ## Arquitetura
 

@@ -18,7 +18,7 @@ The business rules live in the database as PL/SQL packages, so every client
 24-test suite runs on every push against a real Oracle Database in GitHub Actions.
 
 > **Status:** the database layer (schema, packages, triggers, views, seed, tests and CI) is done.
-> The APEX application, screenshots and demo GIF are in progress. See [PROGRESSO.md](PROGRESSO.md).
+> The APEX application, screenshots and demo GIF are in progress. See the roadmap below.
 
 ## Architecture
 
