@@ -163,8 +163,9 @@ select f.funcionario_id,
 
 comment on table erp_v_resumo_funcionarios is 'Employees with position and department.';
 
--- One-row KPI view for the dashboard cards. Compares the current month with
--- the previous one so each card can show a trend arrow.
+-- One-row KPI view for the dashboard cards. The current month so far is
+-- compared with the same days of the previous month: comparing half a month
+-- with a full one would always show a false drop.
 create or replace view erp_v_kpis as
 with ref as (
   select trunc(sysdate, 'MM')                  as mes_atual,
@@ -172,14 +173,17 @@ with ref as (
     from dual
 ),
 receita as (
-  select sum(case when v.mes = r.mes_atual    then v.total_liquido end) as atual,
-         sum(case when v.mes = r.mes_anterior then v.total_liquido end) as anterior
-    from erp_v_vendas_mensais v cross join ref r
+  select sum(case when f.data_emissao >= r.mes_atual then f.total_liquido end) as atual,
+         sum(case when f.data_emissao >= r.mes_anterior
+                   and f.data_emissao <  add_months(sysdate, -1) then f.total_liquido end) as anterior
+    from erp_faturas f cross join ref r
+   where f.status in ('EMITIDA', 'PAGA')
 ),
 despesa as (
-  select sum(case when d.mes = r.mes_atual    then d.total end) as atual,
-         sum(case when d.mes = r.mes_anterior then d.total end) as anterior
-    from erp_v_despesas_mensais d cross join ref r
+  select sum(case when d.data_despesa >= r.mes_atual then d.valor end) as atual,
+         sum(case when d.data_despesa >= r.mes_anterior
+                   and d.data_despesa <  add_months(sysdate, -1) then d.valor end) as anterior
+    from erp_despesas d cross join ref r
 )
 select nvl(rc.atual, 0)                                                         as receita_mes,
        nvl(rc.anterior, 0)                                                      as receita_mes_anterior,
@@ -197,4 +201,4 @@ select nvl(rc.atual, 0)                                                         
        (select count(*) from erp_funcionarios where ativo = 'S')                as funcionarios_ativos
   from receita rc cross join despesa dp;
 
-comment on table erp_v_kpis is 'Single row with the dashboard KPIs, current month vs. previous month.';
+comment on table erp_v_kpis is 'Single row with the dashboard KPIs, month to date vs. the same days of the previous month.';
