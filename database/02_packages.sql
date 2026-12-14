@@ -570,3 +570,115 @@ create or replace package body pkg_faturacao as
 
 end pkg_faturacao;
 /
+
+--------------------------------------------------------------------------------
+-- PKG_SEGURANCA
+--------------------------------------------------------------------------------
+create or replace package pkg_seguranca authid definer as
+
+  c_err_argumento constant pls_integer := -20001;
+  c_err_nao_existe constant pls_integer := -20002;
+
+  /**
+   * Hashes a password: SHA-256 over salt + password, repeated so a stolen
+   * table is slow to brute-force. STANDARD_HASH needs no extra grants, which
+   * matters on apex.oracle.com where DBMS_CRYPTO is not available.
+   *
+   * @param p_senha plain-text password
+   * @param p_salt  per-user salt (hex)
+   * @return 64-char hex hash
+   */
+  function hash_senha (p_senha in varchar2, p_salt in varchar2) return varchar2;
+
+  /**
+   * Sets a user's password with a fresh salt. Minimum 8 characters.
+   */
+  procedure definir_senha (p_username in varchar2, p_senha in varchar2);
+
+  /**
+   * APEX custom authentication function: true when the user exists, is
+   * active and the password matches. Unknown users still pay the hashing
+   * cost, so response time does not reveal which usernames exist.
+   */
+  function autenticar (p_username in varchar2, p_password in varchar2) return boolean;
+
+  /**
+   * True when the signed-in APEX user has one of the given roles.
+   * Used by the APEX authorization schemes.
+   *
+   * @param p_perfis comma-separated roles, e.g. 'ADMIN,GERENTE'
+   */
+  function tem_perfil (p_perfis in varchar2) return boolean;
+
+end pkg_seguranca;
+/
+
+create or replace package body pkg_seguranca as
+
+  c_iteracoes constant pls_integer := 1000;
+
+  function hash_senha (p_senha in varchar2, p_salt in varchar2) return varchar2 is
+    l_hash varchar2(32767) := p_salt || p_senha;
+  begin
+    for i in 1 .. c_iteracoes loop
+      select rawtohex(standard_hash(l_hash || p_salt, 'SHA256')) into l_hash from dual;
+    end loop;
+    return l_hash;
+  end hash_senha;
+
+  procedure definir_senha (p_username in varchar2, p_senha in varchar2) is
+    -- The salt only has to be unique per user, not secret.
+    l_salt varchar2(32) := rawtohex(sys_guid());
+  begin
+    if p_senha is null or length(p_senha) < 8 then
+      raise_application_error(c_err_argumento, 'A senha deve ter pelo menos 8 caracteres.');
+    end if;
+
+    update erp_usuarios
+       set senha_salt = l_salt,
+           senha_hash = hash_senha(p_senha, l_salt)
+     where username = upper(trim(p_username));
+
+    if sql%rowcount = 0 then
+      raise_application_error(c_err_nao_existe, 'Usuário ' || p_username || ' não existe.');
+    end if;
+  end definir_senha;
+
+  function autenticar (p_username in varchar2, p_password in varchar2) return boolean is
+    l_hash  erp_usuarios.senha_hash%type;
+    l_salt  erp_usuarios.senha_salt%type;
+    l_ativo erp_usuarios.ativo%type;
+    l_lixo  varchar2(64);
+  begin
+    begin
+      select senha_hash, senha_salt, ativo
+        into l_hash, l_salt, l_ativo
+        from erp_usuarios
+       where username = upper(trim(p_username));
+    exception
+      when no_data_found then
+        l_hash := null;
+    end;
+
+    if l_hash is null then
+      l_lixo := hash_senha(p_password, 'x');  -- same cost as a real check
+      return false;
+    end if;
+
+    return l_ativo = 'S' and hash_senha(p_password, l_salt) = l_hash;
+  end autenticar;
+
+  function tem_perfil (p_perfis in varchar2) return boolean is
+    l_existe number;
+  begin
+    select count(*)
+      into l_existe
+      from erp_usuarios
+     where username = upper(pkg_auditoria.usuario_atual)
+       and ativo = 'S'
+       and instr(',' || upper(replace(p_perfis, ' ')) || ',', ',' || perfil || ',') > 0;
+    return l_existe > 0;
+  end tem_perfil;
+
+end pkg_seguranca;
+/
