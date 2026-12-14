@@ -1,0 +1,13 @@
+# Secrets
+.env
+*.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local tool output
+*.log
+tests/output/
