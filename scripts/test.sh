@@ -21,8 +21,16 @@ fi
 # not show up in the process list.
 sql() {
   echo "== $1"
-  { echo "connect ${APP_USER}/${APP_USER_PASSWORD}@//localhost/FREEPDB1"; echo "@/opt/erp/tests/$1"; echo "exit"; } \
-    | docker compose exec -T oracle sqlplus -s -l /nolog
+  local out
+  out=$({ echo "connect ${APP_USER}/${APP_USER_PASSWORD}@//localhost/FREEPDB1"; echo "@/opt/erp/tests/$1"; echo "exit"; } \
+    | docker compose exec -T oracle sqlplus -s -l /nolog) || { echo "$out"; return 1; }
+  echo "$out"
+  # SQL*Plus client errors (SP2-) do not change the exit code, so a script
+  # that never ran would otherwise look green.
+  if grep -q 'SP2-' <<<"$out"; then
+    echo "SQL*Plus error in $1" >&2
+    return 1
+  fi
 }
 
 # Start from a clean schema even if a previous run stopped halfway.
