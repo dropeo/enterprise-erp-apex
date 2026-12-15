@@ -43,11 +43,19 @@ create or replace package body pkg_dashboard as
     return to_char(nvl(p_valor, 0), 'FM999G999G990D00', 'NLS_NUMERIC_CHARACTERS='',.''') || ' €';
   end eur;
 
-  -- Links are relative friendly URLs, so the package needs no APEX API and
-  -- compiles on a plain database for the tests.
+  -- Inside APEX the URL comes from apex_page.get_url: a relative link broke when the
+  -- page was reached through a non-friendly URL (it resolved to /ords/<page>, ORDS 404).
+  -- Called dynamically so the package still compiles on a plain database for the tests,
+  -- where it falls back to the relative link.
   function link (p_pagina in varchar2) return varchar2 is
+    l_url varchar2(4000);
   begin
-    return esc(p_pagina || '?session=' || sys_context('APEX$SESSION', 'APP_SESSION'));
+    begin
+      execute immediate 'begin :u := apex_page.get_url(p_page => :p); end;' using out l_url, in p_pagina;
+    exception
+      when others then l_url := null;
+    end;
+    return esc(nvl(l_url, p_pagina || '?session=' || sys_context('APEX$SESSION', 'APP_SESSION')));
   end link;
 
   function variacao (p_pct in number, p_bom_quando_sobe in boolean) return varchar2 is
