@@ -422,6 +422,9 @@ create or replace package body pkg_faturacao as
     l_iva   erp_produtos.taxa_iva%type;
     l_ativo erp_produtos.ativo%type;
   begin
+    if p_produto_id is null then
+      raise_application_error(c_err_argumento, 'O produto é obrigatório.');
+    end if;
     if p_quantidade is null or p_quantidade <= 0 or p_quantidade <> trunc(p_quantidade) then
       raise_application_error(c_err_argumento, 'A quantidade deve ser um inteiro maior que zero.');
     end if;
