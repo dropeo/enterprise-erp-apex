@@ -17,6 +17,11 @@ fi
 : "${APP_USER:=erp}"
 : "${APP_USER_PASSWORD:?set APP_USER_PASSWORD in .env}"
 
+if [[ -z "$(docker compose ps --status running --quiet oracle)" ]]; then
+  echo "Oracle container is not running. Start it with: docker compose up -d --wait" >&2
+  exit 1
+fi
+
 # The password goes through stdin, never on the command line, so it does
 # not show up in the process list.
 sql() {
