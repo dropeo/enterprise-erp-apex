@@ -67,7 +67,7 @@ create or replace package body pkg_dashboard as
     l_classe := case when (p_pct >= 0) = p_bom_quando_sobe then 'up' else 'down' end;
     return '<span class="erp-var ' || l_classe || '">'
         || case when p_pct >= 0 then '▲ ' else '▼ ' end
-        || to_char(abs(p_pct), 'FM990D0', 'NLS_NUMERIC_CHARACTERS='',.''') || '% vs mesmo período do mês anterior</span>';
+        || to_char(abs(p_pct), 'FM999G999G990D0', 'NLS_NUMERIC_CHARACTERS='',.''') || '% vs mesmo período do mês anterior</span>';
   end variacao;
 
   function estilos return varchar2 is
