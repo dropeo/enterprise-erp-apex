@@ -104,7 +104,7 @@ create or replace package body pkg_fatura_ui as
   begin
     for f in (
       select f.numero, f.status, f.data_emissao, f.data_pagamento,
-             f.total_liquido, f.total_iva, f.total,
+             f.total_liquido, f.total_iva, f.total, f.observacoes,
              c.nome cliente, c.nif, v.nome vendedor
         from erp_faturas f
         join erp_clientes c     on c.cliente_id = f.cliente_id
@@ -148,7 +148,10 @@ create or replace package body pkg_fatura_ui as
         || '<tr class="tot"><td colspan="5">Total líquido</td><td>' || pkg_dashboard.esc(pkg_dashboard.eur(f.total_liquido)) || '</td></tr>'
         || '<tr class="tot"><td colspan="5">IVA</td><td>' || pkg_dashboard.esc(pkg_dashboard.eur(f.total_iva)) || '</td></tr>'
         || '<tr class="tot"><td colspan="5">Total</td><td>' || pkg_dashboard.esc(pkg_dashboard.eur(f.total)) || '</td></tr>'
-        || '</table></div>';
+        || '</table>'
+        || case when f.observacoes is not null
+                then '<p class="muted">Observações: ' || pkg_dashboard.esc(f.observacoes) || '</p>' end
+        || '</div>';
     end loop;
     return l_html;
   end render;
