@@ -1,6 +1,6 @@
 --------------------------------------------------------------------------------
 -- Enterprise ERP (Oracle APEX)
--- 99_uninstall.sql: removes every database object created by scripts 01-05.
+-- 99_uninstall.sql: removes every database object created by scripts 01-07.
 --
 -- Objects are listed by name instead of dropping "everything ERP_%", so the
 -- script can never remove something it did not create. Missing objects are

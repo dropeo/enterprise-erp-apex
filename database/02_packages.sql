@@ -10,6 +10,8 @@
 --   -20002 record not found          -20020 invalid invoice status
 --                                    -20021 invoice without lines
 --                                    -20022 issue date before the last issued invoice
+--   Raised by the triggers (03_triggers.sql):
+--   -20030 audit log is immutable    -20031 stock ledger is immutable
 --------------------------------------------------------------------------------
 
 --------------------------------------------------------------------------------
