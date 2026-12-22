@@ -15,7 +15,7 @@ permissões por perfil e auditoria completa.
 
 As regras de negócio ficam no banco, em packages PL/SQL, para que qualquer
 cliente (o app APEX, uma chamada REST via ORDS, um script) passe pela mesma
-validação. Uma suíte de 32 testes roda a cada push num Oracle Database real no
+validação. Uma suíte de 36 testes roda a cada push num Oracle Database real no
 GitHub Actions.
 
 ## Demo ao vivo
@@ -130,7 +130,7 @@ docker compose up -d --wait   # Oracle Database Free; o primeiro arranque leva a
 docker compose down
 ```
 
-A saída esperada termina com `32/32 testes passaram.`, todas as verificações `ok` e `== tudo certo`.
+A saída esperada termina com `36/36 testes passaram.`, todas as verificações `ok` e `== tudo certo`.
 
 ## Estrutura de pastas
 
@@ -140,7 +140,7 @@ enterprise-erp-apex/
 │   └── f58143.sql          # export da aplicação APEX
 ├── database/
 │   ├── 01_tables.sql       # tabelas, PK/FK/CHECK, índices, COMMENT ON
-│   ├── 02_packages.sql     # pkg_auditoria, pkg_estoque, pkg_faturacao
+│   ├── 02_packages.sql     # pkg_auditoria, pkg_estoque, pkg_faturacao, pkg_seguranca
 │   ├── 03_triggers.sql     # auditoria, livro de estoque e log imutáveis
 │   ├── 04_views.sql        # views de relatório e do dashboard
 │   ├── 05_seed.sql         # 6 meses de dados fictícios
@@ -148,7 +148,7 @@ enterprise-erp-apex/
 │   ├── 07_fatura_ui.sql    # pkg_fatura_ui: ações e visualização da página de fatura
 │   └── 99_uninstall.sql    # remoção limpa, pode ser executada de novo
 ├── tests/
-│   ├── test_regras_negocio.sql  # 32 testes unitários com asserções
+│   ├── test_regras_negocio.sql  # 36 testes unitários com asserções
 │   ├── verificar_seed.sql       # verificações de integridade dos dados de demo
 │   └── instalar.sql, seed.sql, desinstalar.sql  # usados pelo runner
 ├── scripts/test.sh         # ciclo completo do banco no container
@@ -161,8 +161,8 @@ enterprise-erp-apex/
 
 | Suíte | O que cobre |
 | --- | --- |
-| `test_regras_negocio.sql` | 32 testes: entrada/saída de estoque, estoque negativo recusado, quantidades inválidas, alerta de mínimo, arredondamento do IVA, totais, linhas somadas, preço congelado, numeração sequencial e por ano, datas fora de ordem recusadas, emissão atômica sem estoque, regras de pagamento e cancelamento, exclusão de rascunho, conteúdo e imutabilidade da auditoria, login e perfis, dashboard e escape de HTML, ações da tela de fatura e mensagens de erro. |
-| `verificar_seed.sql` | 8 invariantes nos dados de demo: estoque igual à soma dos movimentos, numeração sem falhas, números seguem as datas, totais batem com as linhas, toda fatura emitida tem movimentos de estoque. |
+| `test_regras_negocio.sql` | 36 testes: entrada/saída de estoque, estoque negativo recusado, quantidades inválidas, alerta de mínimo, arredondamento do IVA, totais, linhas somadas, preço congelado, numeração sequencial e por ano, datas fora de ordem recusadas, emissão atômica sem estoque, regras de pagamento e cancelamento, exclusão de rascunho, conteúdo e imutabilidade da auditoria, login e perfis, dashboard e escape de HTML, ações da tela de fatura e mensagens de erro. |
+| `verificar_seed.sql` | 10 invariantes nos dados de demo: estoque igual à soma dos movimentos, numeração sem falhas, números seguem as datas, totais batem com as linhas, toda fatura emitida tem movimentos de estoque. |
 
 Cada teste roda dentro de um savepoint e é desfeito, então os testes não
 dependem uns dos outros nem do seed. O utPLSQL não foi usado porque não pode ser
@@ -171,7 +171,7 @@ instalado no apex.oracle.com. O raciocínio está em [docs/DECISOES.md](docs/DEC
 ## Segurança
 
 - **Autorização por perfil** em cada página e ação (ADMIN, GERENTE, VENDEDOR).
-- **Sem SQL montado com texto.** Os packages usam SQL estático e bind variables. O único DDL dinâmico (uninstall) usa uma lista fixa verificada com `DBMS_ASSERT`.
+- **Sem SQL montado com texto.** Os packages usam SQL estático e bind variables. O único DDL dinâmico (uninstall) usa uma lista fixa verificada com `DBMS_ASSERT`, e o link do dashboard chama `apex_page.get_url` de forma dinâmica com binds.
 - **Validação no banco**: CHECK constraints e verificações nos packages, com mensagens claras (códigos `ORA-200xx` na API, texto simples no app) e sem stack trace para o usuário.
 - **Segredos** só no `.env` (ignorado pelo git). O CI gera senhas descartáveis a cada execução.
 - **Versões fixas**: imagens Docker por tag, GitHub Actions por SHA de commit, workflow só com permissão de leitura.

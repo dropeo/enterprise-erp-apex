@@ -167,7 +167,7 @@ Cada escolha do projeto, as alternativas consideradas e por que foram descartada
 
 ## 20. Segurança
 
-- **Sem SQL dinâmico com entrada do usuário.** O único `EXECUTE IMMEDIATE` (uninstall) usa uma lista fixa e `DBMS_ASSERT.SIMPLE_SQL_NAME`.
+- **Sem SQL dinâmico com entrada do usuário.** O uninstall usa uma lista fixa e `DBMS_ASSERT.SIMPLE_SQL_NAME`; o link do dashboard chama `apex_page.get_url` com bind variables, para o package compilar também fora do APEX.
 - **`AUTHID DEFINER`** nos packages: o app só precisa de executar o package, não de ter acesso direto às tabelas.
 - **Senhas** só no `.env` (fora do git). O CI gera senhas aleatórias por execução, e o script passa a senha ao `sqlplus` por stdin, não pela linha de comando.
 - **GitHub Actions fixado por SHA** e `permissions: contents: read`.

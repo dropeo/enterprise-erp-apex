@@ -15,7 +15,7 @@ permissions and a full audit trail.
 
 The business rules live in the database as PL/SQL packages, so every client
 (the APEX app, an ORDS REST call, a script) gets the same validation. A
-32-test suite runs on every push against a real Oracle Database in GitHub Actions.
+36-test suite runs on every push against a real Oracle Database in GitHub Actions.
 
 ## Live demo
 
@@ -129,7 +129,7 @@ docker compose up -d --wait   # Oracle Database Free, first start takes a few mi
 docker compose down
 ```
 
-Expected output ends with `32/32 testes passaram.`, the integrity checks all `ok`, and `== tudo certo`.
+Expected output ends with `36/36 testes passaram.`, the integrity checks all `ok`, and `== tudo certo`.
 
 ## Project structure
 
@@ -139,7 +139,7 @@ enterprise-erp-apex/
 │   └── f58143.sql          # APEX application export
 ├── database/
 │   ├── 01_tables.sql       # tables, PK/FK/CHECK, indexes, COMMENT ON
-│   ├── 02_packages.sql     # pkg_auditoria, pkg_estoque, pkg_faturacao
+│   ├── 02_packages.sql     # pkg_auditoria, pkg_estoque, pkg_faturacao, pkg_seguranca
 │   ├── 03_triggers.sql     # audit triggers, immutable ledger and log
 │   ├── 04_views.sql        # reporting and dashboard views
 │   ├── 05_seed.sql         # 6 months of fictitious demo data
@@ -147,7 +147,7 @@ enterprise-erp-apex/
 │   ├── 07_fatura_ui.sql    # pkg_fatura_ui: actions and view of the invoice page
 │   └── 99_uninstall.sql    # clean, re-runnable removal
 ├── tests/
-│   ├── test_regras_negocio.sql  # 32 unit tests with assertions
+│   ├── test_regras_negocio.sql  # 36 unit tests with assertions
 │   ├── verificar_seed.sql       # integrity checks over the demo data
 │   └── instalar.sql, seed.sql, desinstalar.sql  # wrappers used by the runner
 ├── scripts/test.sh         # full database cycle against the container
@@ -160,8 +160,8 @@ enterprise-erp-apex/
 
 | Suite | What it covers |
 | --- | --- |
-| `test_regras_negocio.sql` | 32 tests: stock in/out, negative stock refused, invalid quantities, low-stock alert, VAT rounding, totals, merged lines, frozen prices, sequential and per-year numbering, out-of-order dates refused, atomic issue on missing stock, payment and cancellation rules, draft deletion, audit content and immutability, sign-in and roles, dashboard rendering and HTML escaping, invoice page actions and error messages. |
-| `verificar_seed.sql` | 8 invariants over the demo data: stock equals the ledger sum, no gaps in numbering, numbers follow dates, totals match lines, every issued invoice has stock movements. |
+| `test_regras_negocio.sql` | 36 tests: stock in/out, negative stock refused, invalid quantities, low-stock alert, VAT rounding, totals, merged lines, frozen prices, sequential and per-year numbering, out-of-order dates refused, atomic issue on missing stock, payment and cancellation rules, draft deletion, audit content and immutability, sign-in and roles, dashboard rendering and HTML escaping, invoice page actions and error messages. |
+| `verificar_seed.sql` | 10 invariants over the demo data: stock equals the ledger sum, no gaps in numbering, numbers follow dates, totals match lines, every issued invoice has stock movements. |
 
 Each test runs inside a savepoint and is rolled back, so tests never depend on
 each other or on the seed. utPLSQL was not used because it cannot be installed on
@@ -170,7 +170,7 @@ apex.oracle.com. The reasoning is in [docs/DECISOES.md](docs/DECISOES.md).
 ## Security
 
 - **Authorization by role** on every page and action (ADMIN, GERENTE, VENDEDOR).
-- **No string-built SQL.** Packages use static SQL and bind variables. The only dynamic DDL (uninstall) uses a fixed list checked with `DBMS_ASSERT`.
+- **No string-built SQL.** Packages use static SQL and bind variables. The only dynamic DDL (uninstall) uses a fixed list checked with `DBMS_ASSERT`, and the dashboard link calls `apex_page.get_url` dynamically with binds.
 - **Validation in the database**: CHECK constraints plus package checks, with clear messages (`ORA-200xx` codes in the API, plain text in the app) and no stack traces shown to users.
 - **Secrets** only in `.env` (git-ignored). CI generates throwaway passwords per run.
 - **Pinned versions**: Docker images by tag, GitHub Actions by commit SHA, read-only workflow permissions.

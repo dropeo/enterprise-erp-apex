@@ -5,7 +5,7 @@ App: https://oracleapex.com/ords/r/dropedev/enterprise-erp · senha das contas: 
 ## 0:00 · Contexto (30 s)
 
 "ERP para uma pequena empresa, feito em Oracle APEX. As regras de negócio estão
-no banco, em packages PL/SQL, com 32 testes rodando no GitHub Actions contra um
+no banco, em packages PL/SQL, com 36 testes rodando no GitHub Actions contra um
 Oracle real."
 
 ## 0:30 · Dashboard (1 min) · `ADMIN_DEMO`
