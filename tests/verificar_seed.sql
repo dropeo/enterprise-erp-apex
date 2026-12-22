@@ -50,6 +50,11 @@ begin
      where f.total_liquido <> (select nvl(sum(valor_liquido), 0) from erp_fatura_itens i where i.fatura_id = f.fatura_id)
         or f.total_iva     <> (select nvl(sum(valor_iva), 0)     from erp_fatura_itens i where i.fatura_id = f.fatura_id)]'));
 
+  verificar('valor da linha = quantidade x preço', contar(q'[
+    select count(*) from erp_fatura_itens
+     where valor_liquido <> quantidade * preco_unitario
+        or valor_iva <> round(valor_liquido * taxa_iva / 100, 2)]'));
+
   verificar('numeração segue a ordem cronológica', contar(q'[
     select count(*) from (
       select data_emissao, lag(data_emissao) over (partition by ano order by sequencial) anterior
