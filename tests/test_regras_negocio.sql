@@ -581,6 +581,36 @@ declare
     assert_eq('EMITIDA', fatura(l_id).status, 'continua emitida');
   end;
 
+  procedure t_campos_obrigatorios is
+    l_id number;
+  begin
+    begin
+      l_id := pkg_faturacao.criar_rascunho(null, g_vendedor);
+      falhar('deveria exigir o cliente');
+    exception
+      when others then assert_erro(-20001, 'cliente');
+    end;
+    begin
+      l_id := pkg_faturacao.criar_rascunho(g_cliente, null);
+      falhar('deveria exigir o vendedor');
+    exception
+      when others then assert_erro(-20001, 'vendedor');
+    end;
+    l_id := pkg_faturacao.criar_rascunho(g_cliente, g_vendedor);
+    begin
+      pkg_faturacao.adicionar_item(l_id, null, 1);
+      falhar('deveria exigir o produto');
+    exception
+      when others then assert_erro(-20001, 'produto');
+    end;
+    begin
+      pkg_faturacao.remover_item(l_id, g_prod_a);
+      falhar('deveria recusar produto que não está na fatura');
+    exception
+      when others then assert_erro(-20002, 'produto fora da fatura');
+    end;
+  end;
+
   ------------------------------------------------------------------------------
   -- Runner: every test in its own savepoint, always rolled back.
   ------------------------------------------------------------------------------
@@ -624,6 +654,7 @@ declare
         when 31 then t_tela_fatura_excluir;
         when 32 then t_cancelar_sem_motivo;
         when 33 then t_datas_obrigatorias;
+        when 34 then t_campos_obrigatorios;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -661,6 +692,7 @@ begin
   executar('fatura paga não pode ser cancelada', 20);
   executar('só rascunhos podem ser apagados', 21);
   executar('datas nulas são recusadas', 33);
+  executar('cliente, vendedor e produto são obrigatórios', 34);
 
   dbms_output.put_line('PKG_AUDITORIA');
   executar('alteração fica auditada com antes, depois e utilizador', 22);
