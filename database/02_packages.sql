@@ -482,6 +482,10 @@ create or replace package body pkg_faturacao as
     -- half-issued invoice (some products taken out of stock, others not).
     savepoint antes_de_emitir;
 
+    if p_data is null then
+      raise_application_error(c_err_argumento, 'A data de emissão é obrigatória.');
+    end if;
+
     exigir_status(p_fatura_id, 'RASCUNHO');
 
     select count(*) into l_itens from erp_fatura_itens where fatura_id = p_fatura_id;
