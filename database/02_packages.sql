@@ -135,6 +135,9 @@ create or replace package body pkg_estoque as
     if trim(p_motivo) is null then
       raise_application_error(c_err_argumento, 'O motivo do movimento é obrigatório.');
     end if;
+    if p_data is null then
+      raise_application_error(c_err_argumento, 'A data do movimento é obrigatória.');
+    end if;
 
     -- FOR UPDATE serialises concurrent sales of the same product, so two
     -- sessions cannot both read the same stock and oversell it.
