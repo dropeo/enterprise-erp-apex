@@ -611,6 +611,37 @@ declare
     end;
   end;
 
+  procedure t_dashboard_vendas_gratis is
+    l_f    number;
+    l_html clob;
+  begin
+    update erp_produtos set preco = 0 where produto_id = g_prod_a;
+    l_f := pkg_faturacao.criar_rascunho(g_cliente, g_vendedor);
+    pkg_faturacao.adicionar_item(l_f, g_prod_a, 1);
+    pkg_faturacao.emitir(l_f);
+    l_html := pkg_dashboard.render;
+    assert_true(dbms_lob.instr(l_html, 'Top produtos') > 0, 'renderiza sem dividir por zero');
+  end;
+
+  procedure t_tela_fatura_vendedor_e_notas is
+    l_user varchar2(100) := upper(pkg_auditoria.usuario_atual);
+    l_f    number := rascunho_padrao;
+  begin
+    insert into erp_usuarios (username, perfil)
+    select l_user, 'VENDEDOR' from dual
+     where not exists (select 1 from erp_usuarios where username = l_user);
+    update erp_funcionarios set username = l_user where funcionario_id = g_vendedor;
+    insert into erp_funcionarios (nome, email, username, cargo_id, departamento_id, salario, data_admissao)
+    select 'TESTE Segundo', 'segundo@vendedor.example', l_user, cargo_id, departamento_id, salario, data_admissao
+      from erp_funcionarios where funcionario_id = g_vendedor;
+    assert_true(pkg_fatura_ui.vendedor_do_usuario is not null, 'login com dois funcionários');
+
+    pkg_faturacao.emitir(l_f);
+    pkg_faturacao.cancelar(l_f, 'Motivo <b>');
+    assert_true(dbms_lob.instr(pkg_fatura_ui.render(l_f), 'Cancelada: Motivo &lt;b&gt;') > 0,
+                'motivo aparece escapado');
+  end;
+
   ------------------------------------------------------------------------------
   -- Runner: every test in its own savepoint, always rolled back.
   ------------------------------------------------------------------------------
@@ -655,6 +686,8 @@ declare
         when 32 then t_cancelar_sem_motivo;
         when 33 then t_datas_obrigatorias;
         when 34 then t_campos_obrigatorios;
+        when 35 then t_dashboard_vendas_gratis;
+        when 36 then t_tela_fatura_vendedor_e_notas;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -706,11 +739,13 @@ begin
   dbms_output.put_line('PKG_DASHBOARD');
   executar('dashboard mostra cartões, gráficos e listas', 28);
   executar('dashboard escapa HTML vindo do banco', 29);
+  executar('dashboard aceita vendas a preço zero', 35);
 
   dbms_output.put_line('PKG_FATURA_UI');
   executar('tela de fatura: criar, itens, emitir, pagar', 30);
   executar('tela de fatura: excluir rascunho e ação inválida', 31);
   executar('cancelar sem motivo devolve a mensagem de regra', 32);
+  executar('tela de fatura: vendedor do login e observações', 36);
 
   dbms_output.put_line(g_total - g_falhas || '/' || g_total || ' testes passaram.');
   if g_falhas > 0 then
