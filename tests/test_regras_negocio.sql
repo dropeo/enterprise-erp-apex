@@ -554,6 +554,33 @@ declare
                 'erro técnico não vira mensagem para o usuário');
   end;
 
+  procedure t_datas_obrigatorias is
+    l_id number := rascunho_padrao;
+  begin
+    begin
+      pkg_estoque.registrar_entrada(g_prod_a, 1, 'Compra', p_data => null);
+      falhar('deveria exigir a data do movimento');
+    exception
+      when others then assert_erro(-20001, 'data do movimento');
+    end;
+    begin
+      pkg_faturacao.emitir(l_id, null);
+      falhar('deveria exigir a data de emissão');
+    exception
+      when others then assert_erro(-20001, 'data de emissão');
+    end;
+    assert_eq('RASCUNHO', fatura(l_id).status, 'continua rascunho');
+
+    pkg_faturacao.emitir(l_id);
+    begin
+      pkg_faturacao.marcar_paga(l_id, null);
+      falhar('deveria exigir a data de pagamento');
+    exception
+      when others then assert_erro(-20001, 'data de pagamento');
+    end;
+    assert_eq('EMITIDA', fatura(l_id).status, 'continua emitida');
+  end;
+
   ------------------------------------------------------------------------------
   -- Runner: every test in its own savepoint, always rolled back.
   ------------------------------------------------------------------------------
@@ -596,6 +623,7 @@ declare
         when 30 then t_tela_fatura_fluxo;
         when 31 then t_tela_fatura_excluir;
         when 32 then t_cancelar_sem_motivo;
+        when 33 then t_datas_obrigatorias;
       end case;
       dbms_output.put_line('  ok     ' || p_nome);
     exception
@@ -632,6 +660,7 @@ begin
   executar('cancelar devolve o stock e mantém o número', 19);
   executar('fatura paga não pode ser cancelada', 20);
   executar('só rascunhos podem ser apagados', 21);
+  executar('datas nulas são recusadas', 33);
 
   dbms_output.put_line('PKG_AUDITORIA');
   executar('alteração fica auditada com antes, depois e utilizador', 22);
