@@ -63,7 +63,9 @@ create or replace package body pkg_fatura_ui as
     select funcionario_id into l_id
       from erp_funcionarios
      where username = upper(pkg_auditoria.usuario_atual)
-       and ativo = 'S';
+       and ativo = 'S'
+     order by funcionario_id  -- a login may be linked to more than one employee
+     fetch first 1 row only;
     return l_id;
   exception
     when no_data_found then
