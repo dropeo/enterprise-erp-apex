@@ -527,6 +527,10 @@ create or replace package body pkg_faturacao as
   procedure marcar_paga (p_fatura_id in number, p_data in date default sysdate) is
     l_emissao erp_faturas.data_emissao%type;
   begin
+    if p_data is null then
+      raise_application_error(c_err_argumento, 'A data de pagamento é obrigatória.');
+    end if;
+
     exigir_status(p_fatura_id, 'EMITIDA');
 
     select data_emissao into l_emissao from erp_faturas where fatura_id = p_fatura_id;
