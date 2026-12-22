@@ -379,6 +379,13 @@ create or replace package body pkg_faturacao as
     l_fatura_id erp_faturas.fatura_id%type;
     l_ativo     char(1);
   begin
+    if p_cliente_id is null then
+      raise_application_error(c_err_argumento, 'O cliente é obrigatório.');
+    end if;
+    if p_vendedor_id is null then
+      raise_application_error(c_err_argumento, 'O vendedor é obrigatório.');
+    end if;
+
     begin
       select ativo into l_ativo from erp_clientes where cliente_id = p_cliente_id;
     exception
