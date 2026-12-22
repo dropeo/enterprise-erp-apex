@@ -214,7 +214,7 @@ create or replace package body pkg_dashboard as
     for p in (
       select nome, quantidade_vendida, receita
         from erp_v_produtos_mais_vendidos
-       order by receita desc
+       order by receita desc, nome
        fetch first 5 rows only
     ) loop
       l_html := l_html || '<div class="erp-bar"><div class="t"><span>' || esc(p.nome) || '</span><span>'
@@ -230,7 +230,7 @@ create or replace package body pkg_dashboard as
     for f in (
       select nome, cargo, situacao
         from erp_v_resumo_funcionarios
-       order by data_admissao desc
+       order by data_admissao desc, nome
        fetch first 6 rows only
     ) loop
       l_html := l_html || '<tr><td>' || esc(f.nome) || '<br><span class="erp-var">' || esc(f.cargo) || '</span></td>'
@@ -247,7 +247,7 @@ create or replace package body pkg_dashboard as
     l_html varchar2(8000);
   begin
     for a in (select nome, stock_atual, stock_minimo from erp_v_alerta_estoque
-               order by em_falta desc fetch first 5 rows only) loop
+               order by em_falta desc, nome fetch first 5 rows only) loop
       l_html := l_html || '<tr><td>' || esc(a.nome) || '</td><td class="no">' || a.stock_atual
              || ' / mín. ' || a.stock_minimo || '</td></tr>';
     end loop;
@@ -261,7 +261,7 @@ create or replace package body pkg_dashboard as
     for f in (select f.numero, c.nome cliente, f.total, f.status
                 from erp_faturas f join erp_clientes c on c.cliente_id = f.cliente_id
                where f.status <> 'RASCUNHO'
-               order by f.data_emissao desc fetch first 5 rows only) loop
+               order by f.data_emissao desc, f.fatura_id desc fetch first 5 rows only) loop
       l_html := l_html || '<tr><td>' || esc(f.numero) || '<br><span class="erp-var">' || esc(f.cliente)
              || '</span></td><td class="' || case f.status when 'CANCELADA' then 'no' else 'ok' end || '">'
              || esc(eur(f.total)) || '<br><span class="erp-var">' || esc(initcap(f.status)) || '</span></td></tr>';
