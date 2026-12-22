@@ -80,6 +80,7 @@ create table erp_funcionarios (
 -- table locks on parent deletes and slow joins.
 create index erp_funcionarios_cargo_ix on erp_funcionarios (cargo_id);
 create index erp_funcionarios_depto_ix on erp_funcionarios (departamento_id);
+create index erp_funcionarios_user_ix  on erp_funcionarios (username);
 
 comment on table  erp_funcionarios          is 'Employees. Sellers are employees linked to an application user.';
 comment on column erp_funcionarios.username is 'Optional link to the login, used to know which seller is signed in.';
