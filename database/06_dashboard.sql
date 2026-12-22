@@ -219,7 +219,7 @@ create or replace package body pkg_dashboard as
     ) loop
       l_html := l_html || '<div class="erp-bar"><div class="t"><span>' || esc(p.nome) || '</span><span>'
              || esc(eur(p.receita)) || '</span></div><div class="b"><span style="width:'
-             || round(p.receita / l_max * 100) || '%"></span></div></div>';
+             || nvl(round(p.receita / nullif(l_max, 0) * 100), 0) || '%"></span></div></div>';
     end loop;
     return nvl(l_html, '<p class="erp-var">Sem vendas.</p>');
   end top_produtos;
