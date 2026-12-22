@@ -237,6 +237,9 @@ create or replace package body pkg_dashboard as
              || '<td class="' || case f.situacao when 'Ativo' then 'ok' else 'no' end || '">'
              || esc(f.situacao) || '</td></tr>';
     end loop;
+    if l_html is null then
+      return '<p class="erp-var">Sem funcionários.</p>';
+    end if;
     return '<table class="erp-list">' || l_html || '</table>';
   end resumo_funcionarios;
 
@@ -263,6 +266,9 @@ create or replace package body pkg_dashboard as
              || '</span></td><td class="' || case f.status when 'CANCELADA' then 'no' else 'ok' end || '">'
              || esc(eur(f.total)) || '<br><span class="erp-var">' || esc(initcap(f.status)) || '</span></td></tr>';
     end loop;
+    if l_html is null then
+      return '<p class="erp-var">Sem faturas emitidas.</p>';
+    end if;
     return '<table class="erp-list">' || l_html || '</table>';
   end ultimas_faturas;
 
